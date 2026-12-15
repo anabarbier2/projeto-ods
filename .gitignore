@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.DS_Store
+.vscode/
+.idea/
+
+# Banco SQLite e arquivos auxiliares
+*.db
+*.db-shm
+*.db-wal
