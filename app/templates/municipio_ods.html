@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ODS {{ numero_ods }} - {{ municipio.nome }}</title>
+</head>
+<body>
+
+    <a href="/">Início</a> |
+    <a href="/municipio/{{ municipio.id }}">Voltar aos ODS</a>
+
+    <h1>{{ municipio.nome }} - {{ municipio.uf }}</h1>
+
+    <h2>ODS {{ numero_ods }}</h2>
+
+    {% set pontuacao_ods = namespace(valor=none, nome="") %}
+
+    {% for ods in municipio.pontuacoes %}
+        {% if ods.ods == numero_ods %}
+            {% set pontuacao_ods.valor = ods.pontuacao %}
+            {% set pontuacao_ods.nome = ods.nome_ods %}
+        {% endif %}
+    {% endfor %}
+
+    <h3>{{ pontuacao_ods.nome }}</h3>
+
+    {% if pontuacao_ods.valor is not none %}
+        <p>Pontuação: {{ "%.2f"|format(pontuacao_ods.valor) }}</p>
+    {% else %}
+        <p>Não há pontuação cadastrada para este ODS.</p>
+    {% endif %}
+
+    <hr>
+
+    <h3>Indicadores</h3>
+
+    {% if municipio.indicadores %}
+        <table border="1" cellpadding="8">
+            <thead>
+                <tr>
+                    <th>Indicador</th>
+                    <th>Código</th>
+                    <th>Ano</th>
+                    <th>Valor bruto</th>
+                    <th>Valor normalizado</th>
+                    <th>Unidade</th>
+                    <th>Classificação</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for indicador in municipio.indicadores %}
+                    <tr>
+                        <td>{{ indicador.nome }}</td>
+                        <td>{{ indicador.codigo }}</td>
+                        <td>{{ indicador.ano }}</td>
+                        <td>
+                            {{ indicador.valor_bruto if indicador.valor_bruto is not none else "Não disponível" }}
+                        </td>
+                        <td>
+                            {{ indicador.valor_normalizado if indicador.valor_normalizado is not none else "Não disponível" }}
+                        </td>
+                        <td>{{ indicador.unidade or "Não informada" }}</td>
+                        <td>{{ indicador.classificacao or "Não disponível" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Não há indicadores cadastrados para este ODS neste município.</p>
+    {% endif %}
+
+</body>
+</html>

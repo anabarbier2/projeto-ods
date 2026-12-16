@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ municipio.nome }} - Observatório ODS</title>
+</head>
+<body>
+
+    <a href="/">Início</a>
+
+<form action="{{ url_for('rotas.adicionar_comparacao', municipio_id=municipio.id) }}"
+      method="POST">
+    <button type="submit">Adicionar à comparação</button>
+</form>
+
+<p>
+    <a href="{{ url_for('rotas.pagina_comparacao') }}">
+        Ver municípios selecionados
+    </a>
+</p>
+    <h2>Objetivos de Desenvolvimento Sustentável</h2>
+    <p>Selecione um dos 17 objetivos para consultar seus indicadores.</p>
+
+    {% for ods in municipio.pontuacoes %}
+        <section>
+            <h3>
+                <a href="/municipio/{{ municipio.id }}/ods/{{ ods.ods }}">
+                    ODS {{ ods.ods }} - {{ ods.nome_ods }}
+                </a>
+            </h3>
+
+            {% if ods.pontuacao is not none %}
+                <p>Pontuação: {{ "%.2f"|format(ods.pontuacao) }}</p>
+                <p>Edição: {{ ods.edicao }}</p>
+            {% else %}
+                <p>Não há pontuação cadastrada para este ODS.</p>
+            {% endif %}
+        </section>
+        <hr>
+    {% endfor %}
+
+</body>
+</html>

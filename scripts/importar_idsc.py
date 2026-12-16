@@ -194,7 +194,7 @@ def importar():
 
                 valores = {
                     "codigo": codigo,
-                    "numero_no_ods": inteiro(linha.get("n")),
+                    "numero_no_ods": numero_ods,
                     "ods_id": ods_ids[numero_ods],
                     "nome": texto(linha.get("Indicador")) or codigo,
                     "valor_alvo": numero(linha.get("Valor alvo")),

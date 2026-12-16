@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparação de municípios - Observatório ODS</title>
+</head>
+<body>
+
+    <a href="/">Início</a>
+
+    <h1>Comparação de municípios</h1>
+
+    {% if municipios %}
+
+        <form action="{{ url_for('rotas.limpar_comparacao') }}" method="POST">
+            <button type="submit">Limpar comparação</button>
+        </form>
+
+        <h2>Pontuação dos 17 ODS</h2>
+
+        <table border="1" cellpadding="8">
+            <thead>
+                <tr>
+                    <th>ODS</th>
+
+                    {% for municipio in municipios %}
+                        <th>
+                            {{ municipio.nome }} - {{ municipio.uf }}
+
+                            <form action="{{ url_for('rotas.remover_comparacao', municipio_id=municipio.id) }}"
+                                  method="POST">
+                                <button type="submit">Remover</button>
+                            </form>
+                        </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for ods_numero in range(1, 18) %}
+                    <tr>
+                        <td>ODS {{ ods_numero }}</td>
+
+                        {% for municipio in municipios %}
+                            <td>
+                                {% set pontuacao = namespace(valor=none) %}
+
+                                {% for ods in municipio.pontuacoes %}
+                                    {% if ods.ods == ods_numero %}
+                                        {% set pontuacao.valor = ods.pontuacao %}
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if pontuacao.valor is not none %}
+                                    {{ "%.2f"|format(pontuacao.valor) }}
+                                {% else %}
+                                    Sem dados
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <hr>
+
+        <h2>Comparação de indicadores</h2>
+
+        <form action="{{ url_for('rotas.pagina_comparacao') }}" method="GET">
+            <label for="ods">Selecione o ODS:</label>
+
+            <select name="ods" id="ods">
+                {% for numero in range(1, 18) %}
+                    <option value="{{ numero }}"
+                        {% if numero == ods_selecionado %}selected{% endif %}>
+                        ODS {{ numero }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Consultar indicadores</button>
+        </form>
+
+        {% if indicadores %}
+
+            <table border="1" cellpadding="8">
+                <thead>
+                    <tr>
+                        <th>Indicador</th>
+                        <th>Código</th>
+                        <th>Unidade</th>
+                        <th>Ano</th>
+
+                        {% for municipio in municipios %}
+                            <th>{{ municipio.nome }} - {{ municipio.uf }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for indicador in indicadores %}
+                        <tr>
+                            <td>{{ indicador.nome }}</td>
+                            <td>{{ indicador.codigo }}</td>
+                            <td>{{ indicador.unidade or "Não informada" }}</td>
+                            <td>{{ indicador.ano or "Não informado" }}</td>
+
+                            {% for municipio in municipios %}
+                                <td>
+                                    {% set valor = indicador.valores.get(municipio.id) %}
+
+                                    {% if valor is not none %}
+                                        {{ "%.2f"|format(valor) }}
+                                    {% else %}
+                                        Sem dados
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <p>
+                Os valores apresentados são normalizados.
+                Não representam necessariamente valores brutos ou percentuais.
+            </p>
+
+        {% else %}
+
+            <p>Não há indicadores disponíveis para o ODS {{ ods_selecionado }} nos municípios selecionados.</p>
+
+        {% endif %}
+
+    {% else %}
+
+        <p>Nenhum município foi adicionado à comparação.</p>
+
+    {% endif %}
+
+    <p><a href="/">Pesquisar municípios</a></p>
+
+</body>
+</html>

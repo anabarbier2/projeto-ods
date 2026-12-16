@@ -1,3 +1,4 @@
+
 import argparse
 
 from sqlalchemy import text
@@ -13,13 +14,20 @@ def testar_conexao():
         print(f"Banco: {engine.url.database}")
 
 
+def iniciar_servidor():
+    from app import criar_app
+
+    app = criar_app()
+    app.run(debug=True)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Observatório ODS - primeira versão com dados do IDSC-BR 2026"
     )
     parser.add_argument(
         "acao",
-        choices=["teste", "criar-tabelas", "importar"],
+        choices=["teste", "criar-tabelas", "importar", "servidor"],
         help="Ação que será executada",
     )
     args = parser.parse_args()
@@ -32,6 +40,8 @@ def main():
     elif args.acao == "importar":
         from scripts.importar_idsc import importar
         importar()
+    elif args.acao == "servidor":
+        iniciar_servidor()
 
 
 if __name__ == "__main__":

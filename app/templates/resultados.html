@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titulo }} - Observatório ODS</title>
+</head>
+<body>
+
+    <h1>{{ titulo }}</h1>
+    <a href="/">Voltar ao início</a>
+
+    <hr>
+
+    {% if tipo == "municipios" %}
+        <h2>Selecione um município</h2>
+
+        {% for municipio in resultado %}
+            <p>
+                <a href="/municipio/{{ municipio.id }}">
+                    {{ municipio.nome }} - {{ municipio.uf }}
+                    ({{ municipio.estado }})
+                </a>
+            </p>
+        {% else %}
+            <p>Nenhum município encontrado.</p>
+        {% endfor %}
+
+    {% elif tipo == "municipios_estado" %}
+        <h2>Municípios disponíveis</h2>
+
+        {% for municipio in resultado %}
+            <p>
+                <a href="/municipio/{{ municipio.id }}">
+                    {{ municipio.municipio }} - {{ municipio.uf }}
+                </a>
+                | Pontuação geral:
+                {{ municipio.pontuacao_geral if municipio.pontuacao_geral is not none else "Sem dados" }}
+            </p>
+        {% else %}
+            <p>Nenhum município encontrado.</p>
+        {% endfor %}
+
+    {% elif tipo == "estados" %}
+        <h2>Selecione um estado</h2>
+
+        {% for estado in resultado %}
+            <p>
+                <a href="/estado/{{ estado.uf }}">
+                    {{ estado.nome }} - {{ estado.uf }}
+                </a>
+            </p>
+        {% else %}
+            <p>Nenhum estado encontrado.</p>
+        {% endfor %}
+
+    {% elif tipo == "tabela" %}
+        {% if resultado %}
+            <table border="1" cellpadding="8">
+                <thead>
+                    <tr>
+                        {% for chave in resultado[0].keys() %}
+                            <th>{{ chave.replace("_", " ").title() }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in resultado %}
+                        <tr>
+                            {% for valor in item.values() %}
+                                <td>{{ valor if valor is not none else "Sem dados" }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Nenhum resultado encontrado.</p>
+        {% endif %}
+    {% endif %}
+
+</body>
+</html>
