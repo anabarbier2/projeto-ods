@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico - {{ indicador.nome }}</title>
+</head>
+<body>
+
+    <a href="{{ url_for('rotas.pagina_municipio_ods',
+        municipio_id=municipio.id,
+        numero=indicador.numero_no_ods) }}">
+        Voltar aos indicadores
+    </a>
+
+    <h1>{{ municipio.nome }} - {{ municipio.uf }}</h1>
+
+    <h2>{{ indicador.nome }}</h2>
+
+    <p><strong>Código:</strong> {{ indicador.codigo }}</p>
+    <p><strong>Unidade:</strong> {{ indicador.unidade or "Não informada" }}</p>
+
+    <h3>Histórico por ano</h3>
+
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>Ano</th>
+                <th>Valor bruto</th>
+                <th>Valor normalizado</th>
+                <th>Classificação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for registro in indicador.historico %}
+            <tr>
+                <td>{{ registro.ano }}</td>
+                <td>{{ registro.valor_bruto if registro.valor_bruto is not none else "Não disponível" }}</td>
+                <td>{{ registro.valor_normalizado if registro.valor_normalizado is not none else "Não disponível" }}</td>
+                <td>{{ registro.classificacao or "Não disponível" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if not indicador.historico %}
+        <p>Não existem registros históricos disponíveis.</p>
+    {% endif %}
+
+</body>
+</html>

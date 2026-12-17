@@ -14,7 +14,8 @@
     <hr>
 
     {% if tipo == "municipios" %}
-        <h2>Selecione um município</h2>
+
+        <h2>Municípios encontrados</h2>
 
         {% for municipio in resultado %}
             <p>
@@ -22,13 +23,33 @@
                     {{ municipio.nome }} - {{ municipio.uf }}
                     ({{ municipio.estado }})
                 </a>
+
+                <form
+                    action="{{ url_for('rotas.adicionar_territorio_integrado') }}"
+                    method="POST"
+                    style="display:inline;"
+                >
+                    <input type="hidden" name="tipo" value="municipio">
+                    <input type="hidden" name="chave" value="{{ municipio.id }}">
+                    <button type="submit">Adicionar à comparação</button>
+                </form>
             </p>
         {% else %}
             <p>Nenhum município encontrado.</p>
         {% endfor %}
 
     {% elif tipo == "municipios_estado" %}
-        <h2>Municípios disponíveis</h2>
+
+        <h2>Municípios de {{ uf }}</h2>
+
+        <form
+            action="{{ url_for('rotas.adicionar_territorio_integrado') }}"
+            method="POST"
+        >
+            <input type="hidden" name="tipo" value="estado">
+            <input type="hidden" name="chave" value="{{ uf }}">
+            <button type="submit">Adicionar estado {{ uf }} à comparação</button>
+        </form>
 
         {% for municipio in resultado %}
             <p>
@@ -37,25 +58,62 @@
                 </a>
                 | Pontuação geral:
                 {{ municipio.pontuacao_geral if municipio.pontuacao_geral is not none else "Sem dados" }}
+
+                <form
+                    action="{{ url_for('rotas.adicionar_territorio_integrado') }}"
+                    method="POST"
+                    style="display:inline;"
+                >
+                    <input type="hidden" name="tipo" value="municipio">
+                    <input type="hidden" name="chave" value="{{ municipio.id }}">
+                    <button type="submit">Comparar município</button>
+                </form>
             </p>
         {% else %}
             <p>Nenhum município encontrado.</p>
         {% endfor %}
 
     {% elif tipo == "estados" %}
-        <h2>Selecione um estado</h2>
+
+        <h2>Estados da região</h2>
+
+        {% if regiao %}
+            <p>Região selecionada: <strong>{{ regiao }}</strong></p>
+
+            <form
+                action="{{ url_for('rotas.adicionar_territorio_integrado') }}"
+                method="POST"
+            >
+                <input type="hidden" name="tipo" value="regiao">
+                <input type="hidden" name="chave" value="{{ regiao }}">
+                <button type="submit">
+                    Adicionar região {{ regiao }} à comparação
+                </button>
+            </form>
+        {% endif %}
 
         {% for estado in resultado %}
             <p>
                 <a href="/estado/{{ estado.uf }}">
                     {{ estado.nome }} - {{ estado.uf }}
                 </a>
+
+                <form
+                    action="{{ url_for('rotas.adicionar_territorio_integrado') }}"
+                    method="POST"
+                    style="display:inline;"
+                >
+                    <input type="hidden" name="tipo" value="estado">
+                    <input type="hidden" name="chave" value="{{ estado.uf }}">
+                    <button type="submit">Comparar estado</button>
+                </form>
             </p>
         {% else %}
             <p>Nenhum estado encontrado.</p>
         {% endfor %}
 
     {% elif tipo == "tabela" %}
+
         {% if resultado %}
             <table border="1" cellpadding="8">
                 <thead>
@@ -65,6 +123,7 @@
                         {% endfor %}
                     </tr>
                 </thead>
+
                 <tbody>
                     {% for item in resultado %}
                         <tr>
@@ -78,7 +137,16 @@
         {% else %}
             <p>Nenhum resultado encontrado.</p>
         {% endif %}
+
     {% endif %}
+
+    <hr>
+
+    <p>
+        <a href="{{ url_for('rotas.pagina_comparacao') }}">
+            Abrir comparação integrada
+        </a>
+    </p>
 
 </body>
 </html>

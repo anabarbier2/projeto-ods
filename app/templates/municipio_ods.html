@@ -53,7 +53,9 @@
             <tbody>
                 {% for indicador in municipio.indicadores %}
                     <tr>
-                        <td>{{ indicador.nome }}</td>
+                        <td>
+                            <a href="{{ url_for('rotas.pagina_historico_indicador', 
+                            municipio_id=municipio.id, indicador_id=indicador.id) }}"> {{ indicador.nome }}</a></td>
                         <td>{{ indicador.codigo }}</td>
                         <td>{{ indicador.ano }}</td>
                         <td>
